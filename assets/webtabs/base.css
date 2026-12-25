@@ -1,0 +1,102 @@
+/*
+ * Web Tabs 玻璃桌面风格 · 全局基础
+ * 在 tokens.css 之后、components.css 之前引入。
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: var(--wt-font-family);
+  font-size: var(--wt-fz-14);
+  line-height: 1.5;
+  color: var(--wt-text);
+  background-color: var(--wt-bg);
+  background-image: var(--wt-bg-gradient);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--wt-primary) 22%, transparent);
+}
+
+/* 键盘焦点：全站统一一圈描边；鼠标点击不出现 */
+:focus-visible {
+  outline: 2px solid var(--wt-primary);
+  outline-offset: 2px;
+}
+
+/* 滚动条：淡灰细条，不抢内容。侧栏、横向标签条这类短内容加 .wt-noscrollbar 藏掉 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--wt-text) 22%, transparent) transparent;
+}
+
+.wt-noscrollbar {
+  scrollbar-width: none;
+}
+
+.wt-noscrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 数字等宽：时间、价格、计数、表格数字都用它，跳动时不左右晃 */
+.wt-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.wt-truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wt-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* 主题切换：整页 400ms 交叉淡化，不跳色（glass.js 的 setTheme 会触发） */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 400ms;
+  animation-timing-function: var(--wt-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

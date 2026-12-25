@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>样板 · 后台系统</title>
+    <link rel="stylesheet" href="../webtabs/index.css" />
+    <style>
+      /* 只有这一页自己的排版；颜色、控件、表格全部来自 webtabs/ */
+      .search { width: 220px; }
+      .scroll { overflow: auto; }
+      .grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 16px; }
+      .prog { display: grid; grid-template-columns: 84px 34px; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+      .form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .form > .wide { grid-column: 1 / -1; }
+      .bars { display: flex; align-items: flex-end; gap: 6px; height: 96px; }
+      .bars > i { flex: 1; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--wt-text) 18%, transparent); }
+      .bars > i.now { background: var(--wt-text); }
+      @media (max-width: 1100px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+      @media (max-width: 640px) { .hide-phone { display: none; } .form { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <!-- 图标：lucide（ISC 许可）。项目里直接用 lucide-vue-next / lucide-react / lucide-static -->
+    <svg hidden><symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol><symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol><symbol id="i-factory" viewBox="0 0 24 24"><path d="M12 16h.01"/><path d="M16 16h.01"/><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M8 16h.01"/></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol></svg>
+    <div class="wt-app">
+      <nav class="wt-app__side" aria-label="主导航">
+        <div class="wt-app__brand"><svg class="wt-icon" style="width: 18px; height: 18px"><use href="#i-factory" /></svg>产线管理</div>
+        <button class="wt-nav-item"><svg class="wt-icon"><use href="#i-gauge" /></svg>看板</button>
+        <button class="wt-nav-item is-active" aria-current="page"><svg class="wt-icon"><use href="#i-clipboard-list" /></svg>生产工单<span class="wt-badge">4</span></button>
+        <button class="wt-nav-item"><svg class="wt-icon"><use href="#i-package" /></svg>物料</button>
+        <button class="wt-nav-item"><svg class="wt-icon"><use href="#i-circle-check" /></svg>质检</button>
+        <button class="wt-nav-item"><svg class="wt-icon"><use href="#i-wrench" /></svg>设备</button>
+        <h2 class="wt-group-title" style="padding: 0 9px">管理</h2>
+        <button class="wt-nav-item"><svg class="wt-icon"><use href="#i-users" /></svg>人员</button>
+        <button class="wt-nav-item"><svg class="wt-icon"><use href="#i-settings" /></svg>设置</button>
+      </nav>
+
+      <header class="wt-app__bar">
+        <h1 class="wt-app__title">生产工单</h1>
+        <span class="wt-list__meta hide-phone">共 128 张 · 09:41 更新</span>
+        <span style="flex: 1"></span>
+        <button class="wt-icon-btn" id="theme" aria-label="切换深浅色"><svg class="wt-icon"><use href="#i-moon" /></svg></button>
+        <button class="wt-icon-btn" aria-label="通知"><svg class="wt-icon"><use href="#i-bell" /></svg></button>
+        <span class="wt-avatar" aria-label="当前用户">李</span>
+      </header>
+
+      <main class="wt-app__main">
+        <div class="wt-stats">
+          <div class="wt-card wt-stat"><span class="wt-stat__label">今日产量</span><span class="wt-stat__value">3,482<small>件</small></span><span class="wt-stat__note">比昨天多 6%</span></div>
+          <div class="wt-card wt-stat"><span class="wt-stat__label">计划达成</span><span class="wt-stat__value">87<small>%</small></span><span class="wt-stat__note">还差 520 件</span></div>
+          <div class="wt-card wt-stat"><span class="wt-stat__label">一次合格率</span><span class="wt-stat__value">99.2<small>%</small></span><span class="wt-stat__note">近 7 天稳定</span></div>
+          <div class="wt-card wt-stat"><span class="wt-stat__label">停机</span><span class="wt-stat__value">18<small>分钟</small></span><span class="wt-stat__note"><span class="wt-tag is-warn">2 号线待料</span></span></div>
+        </div>
+
+        <div class="wt-toolbar">
+          <div class="wt-segment" role="radiogroup" aria-label="状态" id="status">
+            <button role="radio" aria-checked="true">全部</button><button role="radio" aria-checked="false">进行中</button><button role="radio" aria-checked="false">已完成</button>
+          </div>
+          <label class="wt-input-icon search"><svg class="wt-icon"><use href="#i-search" /></svg><input class="wt-input" type="search" placeholder="搜索工单号或产品" aria-label="搜索工单" /></label>
+          <span class="wt-select"><select aria-label="产线"><option>全部产线</option><option>1 号线</option><option>2 号线</option></select></span>
+          <button class="wt-btn wt-push"><svg class="wt-icon"><use href="#i-download" /></svg>导出</button>
+          <button class="wt-btn is-primary" id="new"><svg class="wt-icon"><use href="#i-plus" /></svg>新建工单</button>
+        </div>
+
+        <div class="grid">
+          <section class="wt-card is-paper" aria-label="工单列表">
+            <div class="scroll">
+              <table class="wt-table">
+                <thead><tr><th>工单号</th><th>产品</th><th>产线</th><th class="is-num">计划</th><th>进度</th><th>状态</th><th>交期</th><th></th></tr></thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+            <footer class="wt-card__foot"><span class="wt-list__meta">第 1–7 张，共 128 张</span><span class="wt-toolbar"><button class="wt-btn is-sm" disabled>上一页</button><button class="wt-btn is-sm">下一页</button></span></footer>
+          </section>
+          <section class="wt-card" aria-label="每小时产量">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px"><h2 class="wt-card__title">每小时产量</h2><span class="wt-list__meta">件</span></div>
+            <div class="bars" id="bars" role="img" aria-label="8 点到 16 点的产量，14 点最高"></div>
+            <div style="display: flex; justify-content: space-between; margin-top: 6px" class="wt-list__meta"><span>8 时</span><span>12 时</span><span>16 时</span></div>
+            <hr class="wt-sep" style="margin: 14px 0 10px" />
+            <ul class="wt-list" style="margin: 0 -10px">
+              <li class="wt-list__item"><span class="wt-dot is-success"></span><span class="wt-list__main"><span class="wt-list__title">1 号线</span><span class="wt-list__sub">正常 · 节拍 42 秒</span></span><span class="wt-list__meta">1,820</span></li>
+              <li class="wt-list__item"><span class="wt-dot is-warn"></span><span class="wt-list__main"><span class="wt-list__title">2 号线</span><span class="wt-list__sub">待料 · 已 18 分钟</span></span><span class="wt-list__meta">964</span></li>
+              <li class="wt-list__item"><span class="wt-dot"></span><span class="wt-list__main"><span class="wt-list__title">3 号线</span><span class="wt-list__sub">今天未排产</span></span><span class="wt-list__meta">0</span></li>
+            </ul>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- 行操作菜单：文档面里的菜单加 is-surface -->
+    <div class="wt-menu is-surface" id="row-menu" role="menu" style="min-width: 168px" hidden>
+      <button class="wt-menu__item" role="menuitem"><svg class="wt-icon"><use href="#i-file-text" /></svg>查看详情</button>
+      <button class="wt-menu__item" role="menuitem"><svg class="wt-icon"><use href="#i-copy" /></svg>复制工单</button>
+      <hr class="wt-menu__sep" />
+      <button class="wt-menu__item is-danger" role="menuitem" id="remove"><svg class="wt-icon"><use href="#i-trash-2" /></svg>删除</button>
+    </div>
+
+    <dialog class="wt-dialog is-surface" id="dialog" style="--wt-dialog-w: 440px" aria-labelledby="dlg-title">
+      <button class="wt-close" aria-label="关闭" id="dlg-close"><svg class="wt-icon"><use href="#i-x" /></svg></button>
+      <h2 class="wt-dialog__title" id="dlg-title">新建工单</h2>
+      <form method="dialog">
+        <div class="wt-dialog__body">
+          <div class="form">
+            <label class="wt-field wide"><span class="wt-field__label">产品</span><input class="wt-input" value="铝合金支架 A3" autofocus /></label>
+            <label class="wt-field"><span class="wt-field__label">计划数量</span><input class="wt-input wt-num" value="1200" inputmode="numeric" /></label>
+            <label class="wt-field"><span class="wt-field__label">交期</span><input class="wt-input" type="date" value="2026-12-28" /></label>
+            <label class="wt-field wide"><span class="wt-field__label">工单号</span><input class="wt-input" value="WO-1224-07" aria-invalid="true" aria-describedby="no-err" /><span class="wt-field__error" id="no-err">这个工单号已经用过</span></label>
+          </div>
+          <div class="wt-row" style="min-height: 36px; padding: 0"><span class="wt-row__label">保存后立即下发</span><input type="checkbox" role="switch" class="wt-switch" aria-label="保存后立即下发" checked /></div>
+        </div>
+        <div class="wt-dialog__actions"><button class="wt-btn" value="cancel">取消</button><button class="wt-btn is-primary" value="ok">创建</button></div>
+      </form>
+    </dialog>
+
+    <script src="../webtabs/glass.classic.js"></script>
+    <script>
+      const { initTheme, setTheme, trackKeyboard, openMenu, toast } = WebTabs
+      const $ = (s) => document.querySelector(s)
+      initTheme()
+      trackKeyboard()
+
+      const data = [
+        ['WO-1224-01', '铝合金支架 A3', '1 号线', 1200, 0.92, '进行中', '', '12-24'],
+        ['WO-1224-02', '传感器外壳', '1 号线', 800, 0.64, '进行中', '', '12-24'],
+        ['WO-1224-03', '连接器端子', '2 号线', 5000, 0.31, '待料', 'is-warn', '12-25'],
+        ['WO-1223-08', '电机端盖', '1 号线', 640, 1, '已完成', 'is-success', '12-23'],
+        ['WO-1223-07', '散热片 60mm', '2 号线', 2400, 0.48, '已逾期', 'is-danger', '12-23'],
+        ['WO-1223-05', '控制板托架', '1 号线', 960, 1, '已完成', 'is-success', '12-23'],
+        ['WO-1222-11', '铝合金支架 A2', '1 号线', 1500, 1, '已完成', 'is-success', '12-22'],
+      ]
+      const render = (filter) => {
+        $('#rows').innerHTML = data.filter((r) => filter === '全部' || (filter === '已完成' ? r[4] === 1 : r[4] < 1)).map(([no, name, line, plan, p, state, tone, due], i) => `
+          <tr class="${i === 0 ? 'is-active' : ''}"><td class="wt-num" style="font-weight: 600">${no}</td><td>${name}</td><td>${line}</td><td class="is-num">${plan.toLocaleString()}</td>
+          <td><div class="prog"><div class="wt-progress" style="--value: ${p}"><span></span></div>${Math.round(p * 100)}%</div></td>
+          <td><span class="wt-tag ${tone}">${state}</span></td><td class="wt-num">${due}</td>
+          <td style="width: 1%; padding-left: 0"><button class="wt-icon-btn" aria-label="${no} 更多操作" aria-haspopup="menu" data-more><svg class="wt-icon"><use href="#i-ellipsis" /></svg></button></td></tr>`).join('')
+      }
+      render('全部')
+      const hours = [38, 52, 61, 70, 44, 66, 92, 78, 57]
+      $('#bars').innerHTML = hours.map((h) => `<i class="${h === 92 ? 'now' : ''}" style="height: ${h}%"></i>`).join('')
+
+      $('#status').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; for (const x of $('#status').children) x.setAttribute('aria-checked', String(x === b)); render(b.textContent) }
+      $('#rows').onclick = (e) => { const b = e.target.closest('[data-more]'); if (b) openMenu($('#row-menu'), b) }
+      $('#remove').onclick = () => toast('已删除 1 张工单', { action: '撤销' })
+      $('#new').onclick = () => $('#dialog').showModal()
+      $('#dlg-close').onclick = () => $('#dialog').close()
+      $('#dialog').onclose = () => $('#dialog').returnValue === 'ok' && toast('工单已创建')
+      $('#theme').onclick = () => setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark')
+
+      // 截图用：app.html#dialog / #menu / #dark，可以叠加，如 #dark-dialog
+      const scene = location.hash
+      if (scene.includes('dark')) document.documentElement.classList.add('dark')
+      if (scene.includes('dialog')) $('#dialog').showModal()
+      if (scene.includes('menu')) openMenu($('#row-menu'), document.querySelectorAll('[data-more]')[2])
+      if (scene.includes('toast')) toast('已删除 1 张工单', { action: '撤销', duration: 60000 })
+    </script>
+  </body>
+</html>

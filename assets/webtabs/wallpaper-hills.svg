@@ -1,0 +1,68 @@
+<svg
+  viewBox="0 0 1600 900"
+  preserveAspectRatio="xMidYMid slice"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <defs>
+    <linearGradient id="wt-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f7fd0" />
+      <stop offset="0.38" stop-color="#6db4e8" />
+      <stop offset="0.62" stop-color="#bfe2f1" />
+      <stop offset="0.78" stop-color="#e4f2ee" />
+    </linearGradient>
+    <radialGradient id="wt-sun" cx="0.74" cy="0.3" r="0.5">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.7" />
+      <stop offset="0.45" stop-color="#fff" stop-opacity="0.16" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="wt-far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8dbfb0" />
+      <stop offset="1" stop-color="#b9d9cc" />
+    </linearGradient>
+    <linearGradient id="wt-mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a9a6c" />
+      <stop offset="1" stop-color="#2f7a52" />
+    </linearGradient>
+    <linearGradient id="wt-near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f7b50" />
+      <stop offset="1" stop-color="#1d5a39" />
+    </linearGradient>
+    <filter id="wt-soft" x="-20%" y="-60%" width="140%" height="220%">
+      <feGaussianBlur stdDeviation="14" />
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#wt-sky)" />
+  <rect width="1600" height="900" fill="url(#wt-sun)" />
+
+  <g fill="#fff" filter="url(#wt-soft)" opacity="0.78">
+    <ellipse cx="230" cy="170" rx="170" ry="26" />
+    <ellipse cx="330" cy="150" rx="110" ry="24" />
+    <ellipse cx="1010" cy="120" rx="210" ry="28" />
+    <ellipse cx="1130" cy="98" rx="120" ry="22" />
+    <ellipse cx="1420" cy="250" rx="190" ry="26" />
+    <ellipse cx="640" cy="300" rx="150" ry="18" opacity="0.7" />
+  </g>
+
+  <path
+    fill="url(#wt-far)"
+    d="M0 560 C120 520 220 470 340 492 S560 548 700 500 S920 410 1080 452 S1380 520 1480 470 S1570 440 1600 446 L1600 900 L0 900 Z"
+  />
+  <path
+    fill="url(#wt-mid)"
+    d="M0 640 C180 580 330 548 520 596 S860 650 1060 584 S1400 540 1600 596 L1600 900 L0 900 Z"
+  />
+  <path
+    fill="url(#wt-near)"
+    d="M0 742 C210 690 420 684 640 726 S1010 770 1250 716 S1500 690 1600 722 L1600 900 L0 900 Z"
+  />
+  <path
+    fill="#17492f"
+    d="M0 826 C280 786 520 800 800 832 S1300 804 1600 842 L1600 900 L0 900 Z"
+  />
+  <path
+    fill="#e9f5ef"
+    opacity="0.14"
+    d="M0 600 C180 560 330 530 520 576 S860 626 1060 562 S1400 522 1600 574 L1600 640 C1400 590 1200 640 1060 628 S700 700 520 640 S180 624 0 668 Z"
+  />
+</svg>

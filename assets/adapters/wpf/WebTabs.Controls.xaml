@@ -1,0 +1,551 @@
+<!--
+  Web Tabs 风格 · WPF 控件样式（文档面）。先合并 WebTabs.Light.xaml 或 WebTabs.Dark.xaml，再合并本文件。
+  样式都带键名，不会自动套到现有控件上，可以和 MaterialDesign 等主题并存、逐页替换：
+    <Button Style="{StaticResource WtButtonPrimary}" Content="新建工单" />
+  占位文字写在 Tag 里：<TextBox Style="{StaticResource WtTextBox}" Tag="搜索工单号" />
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <FontFamily x:Key="WtFont">Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI, Microsoft YaHei</FontFamily>
+    <CornerRadius x:Key="WtRadiusSm">8</CornerRadius>
+    <CornerRadius x:Key="WtRadiusMd">10</CornerRadius>
+    <CornerRadius x:Key="WtRadiusLg">12</CornerRadius>
+    <CornerRadius x:Key="WtRadius2Xl">20</CornerRadius>
+
+    <!-- 键盘焦点：和网页一致的一圈描边 -->
+    <Style x:Key="WtFocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="-3" RadiusX="10" RadiusY="10" StrokeThickness="2"
+                               Stroke="{DynamicResource WtPrimaryBrush}" SnapsToDevicePixels="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ═════════ 文字 ═════════ -->
+    <Style x:Key="WtText" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource WtFont}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource WtTextBrush}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="WtTitle" TargetType="TextBlock" BasedOn="{StaticResource WtText}">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="WtMuted" TargetType="TextBlock" BasedOn="{StaticResource WtText}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource WtTextMutedBrush}" />
+    </Style>
+    <Style x:Key="WtStatValue" TargetType="TextBlock" BasedOn="{StaticResource WtText}">
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="FontWeight" Value="Light" />
+    </Style>
+
+    <!-- ═════════ 容器 ═════════ -->
+    <Style x:Key="WtCard" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource WtSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource WtBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource WtRadiusLg}" />
+        <Setter Property="Padding" Value="16,14" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+    </Style>
+    <!-- 放表格的近实色纸面。WPF 的圆角不裁切子元素，底部留一点，最后一行才不会伸出圆角 -->
+    <Style x:Key="WtPaper" TargetType="Border" BasedOn="{StaticResource WtCard}">
+        <Setter Property="Background" Value="{DynamicResource WtPaperBrush}" />
+        <Setter Property="Padding" Value="0,0,0,8" />
+    </Style>
+    <Style x:Key="WtSegment" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource WtSegmentBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource WtRadiusMd}" />
+        <Setter Property="Padding" Value="2" />
+    </Style>
+
+    <!-- ═════════ 按钮：按下 90 毫秒压到 0.97，松手 420 毫秒弹回 ═════════ -->
+    <Style x:Key="WtButton" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource WtFont}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="Background" Value="{DynamicResource WtControlBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource WtTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource WtControlBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource WtFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Root" CornerRadius="{StaticResource WtRadiusSm}" SnapsToDevicePixels="True"
+                            Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="Press" />
+                        </Border.RenderTransform>
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To="0.97" Duration="0:0:0.09" />
+                                        <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To="0.97" Duration="0:0:0.09" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.42">
+                                            <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.7" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.42">
+                                            <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.7" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.48" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource WtControlHoverBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="WtButtonPrimary" TargetType="Button" BasedOn="{StaticResource WtButton}">
+        <Setter Property="Background" Value="{DynamicResource WtPrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource WtOnPrimaryBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource WtPrimaryHoverBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="WtButtonGhost" TargetType="Button" BasedOn="{StaticResource WtButton}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource WtTextMutedBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource WtHoverBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource WtTextBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="WtButtonDanger" TargetType="Button" BasedOn="{StaticResource WtButton}">
+        <Setter Property="Background" Value="{DynamicResource WtDangerTintBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource WtDangerBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Opacity" Value="0.84" />
+                <Setter Property="Background" Value="{DynamicResource WtDangerTintBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ═════════ 输入 ═════════ -->
+    <Style x:Key="WtTextBox" TargetType="TextBox">
+        <Setter Property="FontFamily" Value="{StaticResource WtFont}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource WtControlBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource WtTextBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource WtTextBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource WtTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource WtControlBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Grid>
+                        <Border x:Name="Ring" Margin="-2" CornerRadius="10" BorderThickness="2"
+                                BorderBrush="{DynamicResource WtFocusRingBrush}" Opacity="0" />
+                        <Border x:Name="Root" CornerRadius="{StaticResource WtRadiusSm}" SnapsToDevicePixels="True"
+                                Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <Grid>
+                                <TextBlock x:Name="Hint" Text="{TemplateBinding Tag}" IsHitTestVisible="False" Visibility="Collapsed"
+                                           Margin="{TemplateBinding Padding}" Padding="2,0" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                           Foreground="{DynamicResource WtTextFaintBrush}" />
+                                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="Hint" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource WtFocusBorderBrush}" />
+                            <Setter TargetName="Ring" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="Validation.HasError" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource WtDangerBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.48" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 开关：46×28，打开是系统绿，圆钮带一点回弹 -->
+    <Style x:Key="WtSwitch" TargetType="CheckBox">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource WtFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid x:Name="Root" Width="46" Height="28">
+                        <Border CornerRadius="14" Background="{DynamicResource WtSwitchOffBrush}" />
+                        <Border x:Name="On" CornerRadius="14" Background="{DynamicResource WtSwitchOnBrush}" Opacity="0" />
+                        <Ellipse Width="22" Height="22" Margin="3,0,0,0" HorizontalAlignment="Left" Fill="White">
+                            <Ellipse.RenderTransform>
+                                <TranslateTransform x:Name="Knob" />
+                            </Ellipse.RenderTransform>
+                            <Ellipse.Effect>
+                                <DropShadowEffect BlurRadius="5" ShadowDepth="1.5" Direction="270" Opacity="0.24" />
+                            </Ellipse.Effect>
+                        </Ellipse>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.24" />
+                                        <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="X" To="18" Duration="0:0:0.24">
+                                            <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.5" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.24" />
+                                        <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.24">
+                                            <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.5" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.48" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 侧栏导航项、分段控件里的一格：都是 RadioButton，同组互斥 -->
+    <Style x:Key="WtNavItem" TargetType="RadioButton">
+        <Setter Property="FontFamily" Value="{StaticResource WtFont}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Margin" Value="0,0,0,2" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Foreground" Value="{DynamicResource WtTextMutedBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource WtFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border CornerRadius="9" BorderThickness="1" SnapsToDevicePixels="True"
+                            Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                        <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource WtControlBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource WtTextBrush}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Background" Value="{DynamicResource WtSegmentActiveBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource WtSheetBorderBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource WtTextBrush}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="WtSegmentItem" TargetType="RadioButton" BasedOn="{StaticResource WtNavItem}">
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinWidth" Value="54" />
+        <Setter Property="Margin" Value="0,0,2,0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="Transparent" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Background" Value="{DynamicResource WtSegmentActiveBrush}" />
+                <Setter Property="FontWeight" Value="Medium" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ═════════ 下拉 ═════════ -->
+    <Style x:Key="WtComboBoxItem" TargetType="ComboBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource WtTextBrush}" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="Root" CornerRadius="7" Background="Transparent">
+                        <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource WtHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="WtComboBox" TargetType="ComboBox">
+        <Setter Property="FontFamily" Value="{StaticResource WtFont}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="MinWidth" Value="96" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{DynamicResource WtTextBrush}" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource WtComboBoxItem}" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource WtFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid x:Name="Host">
+                        <Border x:Name="Root" CornerRadius="{StaticResource WtRadiusSm}" BorderThickness="1" SnapsToDevicePixels="True"
+                                Background="{DynamicResource WtControlBrush}" BorderBrush="{DynamicResource WtControlBorderBrush}" />
+                        <ContentPresenter Margin="10,0,28,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                          Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" />
+                        <Path Data="M0,0 L4,4 L8,0" Margin="0,1,11,0" HorizontalAlignment="Right" VerticalAlignment="Center" IsHitTestVisible="False"
+                              Stroke="{DynamicResource WtTextMutedBrush}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                        <ToggleButton Focusable="False" ClickMode="Press" Background="Transparent"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton"><Border Background="Transparent" /></ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" VerticalOffset="-6" HorizontalOffset="-12" PopupAnimation="Fade" Focusable="False"
+                               IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                            <Border Margin="12,12,12,16" Padding="5" CornerRadius="{StaticResource WtRadiusLg}" BorderThickness="1"
+                                    MinWidth="{Binding ActualWidth, ElementName=Host}" MaxHeight="280"
+                                    Background="{DynamicResource WtPopoverBrush}" BorderBrush="{DynamicResource WtSheetBorderBrush}">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="18" ShadowDepth="5" Direction="270" Opacity="0.2" />
+                                </Border.Effect>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource WtControlHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Host" Property="Opacity" Value="0.48" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ═════════ 状态与数据 ═════════ -->
+    <Style x:Key="WtTag" TargetType="ContentControl">
+        <Setter Property="FontFamily" Value="{StaticResource WtFont}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Background" Value="{DynamicResource WtControlBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource WtTextMutedBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border Height="20" Padding="8,0" CornerRadius="10" Background="{TemplateBinding Background}">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="WtTagSuccess" TargetType="ContentControl" BasedOn="{StaticResource WtTag}">
+        <Setter Property="Background" Value="{DynamicResource WtSuccessTintBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource WtSuccessBrush}" />
+    </Style>
+    <Style x:Key="WtTagWarn" TargetType="ContentControl" BasedOn="{StaticResource WtTag}">
+        <Setter Property="Background" Value="{DynamicResource WtWarnTintBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource WtWarnBrush}" />
+    </Style>
+    <Style x:Key="WtTagDanger" TargetType="ContentControl" BasedOn="{StaticResource WtTag}">
+        <Setter Property="Background" Value="{DynamicResource WtDangerTintBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource WtDangerBrush}" />
+    </Style>
+
+    <Style x:Key="WtProgress" TargetType="ProgressBar">
+        <Setter Property="Height" Value="4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid>
+                        <Border x:Name="PART_Track" CornerRadius="2" Background="{DynamicResource WtTrackBrush}" />
+                        <Border x:Name="PART_Indicator" CornerRadius="2" HorizontalAlignment="Left" Background="{DynamicResource WtPrimaryBrush}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 表格：只有横向发丝线，没有竖线和斑马纹 -->
+    <Style x:Key="WtDataGridHeader" TargetType="DataGridColumnHeader">
+        <Setter Property="FontFamily" Value="{StaticResource WtFont}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{DynamicResource WtTextMutedBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridColumnHeader">
+                    <Grid Background="Transparent">
+                        <Border BorderBrush="{DynamicResource WtBorderBrush}" BorderThickness="0,0,0,1" Padding="14,0">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                        </Border>
+                        <Thumb x:Name="PART_RightHeaderGripper" Width="6" HorizontalAlignment="Right" Cursor="SizeWE" Opacity="0" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="WtDataGridCell" TargetType="DataGridCell">
+        <Setter Property="Foreground" Value="{DynamicResource WtTextBrush}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridCell">
+                    <Border Background="Transparent" Padding="14,0">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="WtDataGridRow" TargetType="DataGridRow">
+        <Setter Property="Background" Value="Transparent" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource WtHoverBrush}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{DynamicResource WtControlHoverBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="WtDataGrid" TargetType="DataGrid">
+        <Setter Property="FontFamily" Value="{StaticResource WtFont}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="RowBackground" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="RowHeight" Value="42" />
+        <Setter Property="ColumnHeaderHeight" Value="34" />
+        <Setter Property="HeadersVisibility" Value="Column" />
+        <Setter Property="GridLinesVisibility" Value="Horizontal" />
+        <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource WtBorderBrush}" />
+        <Setter Property="AutoGenerateColumns" Value="False" />
+        <Setter Property="CanUserAddRows" Value="False" />
+        <Setter Property="CanUserResizeRows" Value="False" />
+        <Setter Property="SelectionUnit" Value="FullRow" />
+        <Setter Property="ColumnHeaderStyle" Value="{StaticResource WtDataGridHeader}" />
+        <Setter Property="CellStyle" Value="{StaticResource WtDataGridCell}" />
+        <Setter Property="RowStyle" Value="{StaticResource WtDataGridRow}" />
+    </Style>
+
+    <Style x:Key="WtToolTip" TargetType="ToolTip">
+        <Setter Property="FontFamily" Value="{StaticResource WtFont}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Padding="9,4" CornerRadius="7" Background="#EB1E2026">
+                        <ContentPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 窗口三色按钮：放右上角，从左到右 关闭、最小化、最大化；颜色写在 Background，符号写在 Content -->
+    <Style x:Key="WtTrafficLight" TargetType="Button">
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="Margin" Value="3,0" />
+        <Setter Property="FontSize" Value="9" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="#99000000" />
+        <Setter Property="Background" Value="#FF5F57" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource WtFocusVisual}" />
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Ellipse Width="12" Height="12" Fill="{TemplateBinding Background}" Stroke="#29000000" StrokeThickness="0.5" />
+                        <ContentPresenter x:Name="Mark" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Mark" Property="Opacity" Value="1" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

@@ -1,0 +1,63 @@
+/*
+ * Tailwind CSS v4 → Web Tabs 令牌
+ *
+ *   @import 'tailwindcss';
+ *   @import './webtabs/tokens.css';
+ *   @import './webtabs/base.css';
+ *   @import './webtabs/components.css' layer(components);   ← 放进图层，工具类才能覆盖组件样式
+ *   @import './tailwind.css';                               ← 本文件
+ *
+ * 之后写 bg-wt-control、text-wt-muted、rounded-wt-lg、shadow-wt-menu、ease-wt-spring。
+ * 用 inline 是为了让工具类直接引用变量：放进 .wt-on-glass 里会自动换成玻璃面的取值。
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--wt-font-family);
+  --font-mono: var(--wt-font-mono);
+
+  --color-wt-text: var(--wt-text);
+  --color-wt-muted: var(--wt-text-muted);
+  --color-wt-faint: var(--wt-text-faint);
+  --color-wt-app: var(--wt-app-bg);
+  --color-wt-side: var(--wt-app-side);
+  --color-wt-paper: var(--wt-paper);
+  --color-wt-surface: var(--wt-surface);
+  --color-wt-popover: var(--wt-popover-bg);
+  --color-wt-border: var(--wt-border);
+  --color-wt-control: var(--wt-control-bg);
+  --color-wt-control-hover: var(--wt-control-hover);
+  --color-wt-control-active: var(--wt-control-active);
+  --color-wt-control-border: var(--wt-control-border);
+  --color-wt-hover: var(--wt-menu-hover);
+  --color-wt-primary: var(--wt-primary);
+  --color-wt-on-primary: var(--wt-on-primary);
+  --color-wt-danger: var(--wt-danger);
+  --color-wt-danger-bg: var(--wt-danger-bg);
+  --color-wt-warn: var(--wt-warn);
+  --color-wt-warn-bg: var(--wt-warn-bg);
+  --color-wt-success: var(--wt-success);
+  --color-wt-success-bg: var(--wt-success-bg);
+
+  --radius-wt-xs: var(--wt-radius-xs);
+  --radius-wt-sm: var(--wt-radius-sm);
+  --radius-wt-md: var(--wt-radius-md);
+  --radius-wt-lg: var(--wt-radius-lg);
+  --radius-wt-xl: var(--wt-radius-xl);
+  --radius-wt-2xl: var(--wt-radius-2xl);
+
+  --text-wt-11: var(--wt-fz-11);
+  --text-wt-12: var(--wt-fz-12);
+  --text-wt-13: var(--wt-fz-13);
+  --text-wt-14: var(--wt-fz-14);
+  --text-wt-15: var(--wt-fz-15);
+  --text-wt-17: var(--wt-fz-17);
+  --text-wt-20: var(--wt-fz-20);
+
+  --shadow-wt-menu: var(--wt-popover-shadow);
+  --shadow-wt-window: var(--wt-window-shadow);
+
+  --ease-wt-out: var(--wt-ease-out);
+  --ease-wt-in: var(--wt-ease-in);
+  --ease-wt-spring: var(--wt-spring);
+}

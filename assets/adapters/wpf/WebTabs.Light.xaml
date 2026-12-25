@@ -1,0 +1,45 @@
+<!-- Web Tabs 风格 · 浅色画刷。和 WebTabs.Dark.xaml 键名相同，切主题时整份替换 -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- 文字三档 -->
+    <SolidColorBrush x:Key="WtTextBrush" Color="#18191C" />
+    <SolidColorBrush x:Key="WtTextMutedBrush" Color="#A818191C" />
+    <SolidColorBrush x:Key="WtTextFaintBrush" Color="#6B18191C" />
+
+    <!-- 底与容器 -->
+    <SolidColorBrush x:Key="WtAppBrush" Color="#F5F6F8" />
+    <SolidColorBrush x:Key="WtSideBrush" Color="#ECEEF1" />
+    <SolidColorBrush x:Key="WtPaperBrush" Color="#FCFCFD" />
+    <SolidColorBrush x:Key="WtSurfaceBrush" Color="#B8FFFFFF" />
+    <SolidColorBrush x:Key="WtPopoverBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="WtBorderBrush" Color="#170F172A" />
+    <SolidColorBrush x:Key="WtSheetBorderBrush" Color="#1A0F172A" />
+    <SolidColorBrush x:Key="WtScrimBrush" Color="#470F172A" />
+
+    <!-- 控件 -->
+    <SolidColorBrush x:Key="WtControlBrush" Color="#0E0F172A" />
+    <SolidColorBrush x:Key="WtControlHoverBrush" Color="#1A0F172A" />
+    <SolidColorBrush x:Key="WtControlActiveBrush" Color="#1F0F172A" />
+    <SolidColorBrush x:Key="WtControlBorderBrush" Color="#1C0F172A" />
+    <SolidColorBrush x:Key="WtHoverBrush" Color="#0F0F172A" />
+    <SolidColorBrush x:Key="WtSegmentBrush" Color="#0F0F172A" />
+    <SolidColorBrush x:Key="WtSegmentActiveBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="WtTrackBrush" Color="#1F0F172A" />
+    <SolidColorBrush x:Key="WtSwitchOffBrush" Color="#3D787880" />
+    <SolidColorBrush x:Key="WtSwitchOnBrush" Color="#34C759" />
+    <SolidColorBrush x:Key="WtFocusBorderBrush" Color="#6B18191C" />
+    <SolidColorBrush x:Key="WtFocusRingBrush" Color="#2418191C" />
+
+    <!-- 主操作：单色 -->
+    <SolidColorBrush x:Key="WtPrimaryBrush" Color="#1D1F24" />
+    <SolidColorBrush x:Key="WtPrimaryHoverBrush" Color="#000000" />
+    <SolidColorBrush x:Key="WtOnPrimaryBrush" Color="#FFFFFF" />
+
+    <!-- 状态：文字色 + 淡底 -->
+    <SolidColorBrush x:Key="WtSuccessBrush" Color="#1A7A35" />
+    <SolidColorBrush x:Key="WtSuccessTintBrush" Color="#2934C759" />
+    <SolidColorBrush x:Key="WtWarnBrush" Color="#8A5200" />
+    <SolidColorBrush x:Key="WtWarnTintBrush" Color="#24FF9500" />
+    <SolidColorBrush x:Key="WtDangerBrush" Color="#C92A2A" />
+    <SolidColorBrush x:Key="WtDangerTintBrush" Color="#1ADC2626" />
+</ResourceDictionary>

@@ -1,0 +1,337 @@
+/*
+ * Web Tabs 玻璃桌面风格 · 设计令牌
+ *
+ * 最先引入本文件。页面和组件只用变量，不写死颜色、圆角、时长。
+ *
+ * 核心机制：控件只认「语义令牌」（--wt-text、--wt-control-bg……），取值由所在的容器决定。
+ *   玻璃面  .wt-on-glass    永远深色玻璃 + 白字，不跟随浅色 / 深色主题
+ *   文档面  .wt-on-surface  近实色，跟随主题（<html class="dark"> 为深色）
+ * 同一个按钮放进哪种容器都不用改样式。变量名和原项目一致，两边的组件可以直接互相拷贝。
+ */
+
+/* ───────────────────────── 1. 基础令牌（与主题无关） ───────────────────────── */
+:root {
+  /* Apple 语义色：只表达状态，不当装饰 */
+  --wt-blue: #007aff;
+  --wt-green: #34c759;
+  --wt-orange: #ff9500;
+  --wt-red: #ff3b30;
+  --wt-yellow: #ffd60a;
+
+  /* 白色信息层：壁纸和玻璃上的文字、分隔线，靠透明度分级，不靠换颜色 */
+  --wt-ink-primary: rgba(255, 255, 255, 0.96);
+  --wt-ink-secondary: rgba(255, 255, 255, 0.66);
+  --wt-ink-muted: rgba(255, 255, 255, 0.48);
+  --wt-ink-divider: rgba(255, 255, 255, 0.12);
+
+  /* 玻璃：同一种中性深色，只调不透明度。字越多、背后越花，就越不透明 */
+  --wt-glass-desktop-bg: rgba(28, 28, 30, 0.235); /* Dock、搜索胶囊、文件夹：大面积、几乎没字 */
+  --wt-glass-window-bg: rgba(28, 28, 30, 0.424); /* 窗口：背后已有一层模糊遮罩 */
+  --wt-glass-card-bg: rgba(28, 28, 30, 0.56); /* 小组件：直接压在壁纸上、要读字 */
+  --wt-glass-dialog-bg: rgba(28, 28, 30, 0.62); /* 对话框 */
+  --wt-glass-menu-bg: rgba(28, 28, 32, 0.97); /* 菜单、下拉、提示：近不透明，不加模糊 */
+  --wt-glass-rim: rgba(255, 255, 255, 0.14);
+  --wt-glass-saturate: 135%;
+  --wt-menubar-bg: rgba(16, 18, 22, 0.22);
+
+  /* 模糊四档 */
+  --wt-blur-sm: 8px; /* 遮罩 */
+  --wt-blur-md: 14px; /* 小胶囊 */
+  --wt-blur-lg: 20px; /* 窗口、卡片、Dock */
+  --wt-blur-xl: 28px; /* 登录等独立大对话框 */
+
+  /* 圆角。嵌套时用同心圆角：内圆角 = 外圆角 − 内边距（菜单 12 − 5 = 菜单项 7） */
+  --wt-radius-xs: 6px; /* 小图标按钮、标签 */
+  --wt-radius-sm: 8px; /* 按钮、输入框 */
+  --wt-radius-md: 10px; /* 列表行、分段控件外框 */
+  --wt-radius-lg: 12px; /* 菜单、窗口里的卡片、侧栏 */
+  --wt-radius-xl: 16px; /* 玻璃窗口、通知 */
+  --wt-radius-2xl: 20px; /* 小组件、对话框、文档窗口 */
+  --wt-radius-3xl: 24px; /* 登录卡片、手机底部面板 */
+  --wt-radius-pill: 999px;
+  --wt-icon-radius: 14%; /* 应用图标按比例，任何尺寸都像一家人 */
+
+  /* 字体 */
+  --wt-font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+    'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    system-ui, sans-serif;
+  --wt-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* 全局字号倍率（0.9–1.2）：给用户调字号，改这一个值全站联动 */
+  --wt-fs: 1;
+  --wt-fz-10: calc(10px * var(--wt-fs)); /* 角标、图标墙上的名称 */
+  --wt-fz-11: calc(11px * var(--wt-fs)); /* 时间戳、单位、分组小标题 */
+  --wt-fz-12: calc(12px * var(--wt-fs)); /* 说明、次要信息 */
+  --wt-fz-13: calc(13px * var(--wt-fs)); /* 默认：按钮、菜单、表单、列表 */
+  --wt-fz-14: calc(14px * var(--wt-fs)); /* 行标题、正文 */
+  --wt-fz-15: calc(15px * var(--wt-fs)); /* 窗口标题 */
+  --wt-fz-17: calc(17px * var(--wt-fs)); /* 对话框标题、长文正文 */
+  --wt-fz-20: calc(20px * var(--wt-fs)); /* 页面标题、登录标题 */
+  --wt-fz-28: calc(28px * var(--wt-fs)); /* 封面标题 */
+  --wt-fz-hero: calc(44px * var(--wt-fs)); /* 时间、温度、关键指标：大而细，字重 300 */
+
+  /* 间距：4 的倍数为主，控件内部常用 6 / 10 */
+  --wt-space-1: 4px;
+  --wt-space-2: 8px;
+  --wt-space-3: 12px;
+  --wt-space-4: 16px;
+  --wt-space-5: 20px;
+
+  /* 动效 */
+  --wt-dur-instant: 90ms; /* 按下 */
+  --wt-dur-fast: 160ms; /* 悬停、菜单、退场 */
+  --wt-dur-base: 240ms; /* 窗口、对话框进场 */
+  --wt-dur-slow: 420ms; /* 共享元素展开、松手回弹 */
+  --wt-dur-page: 480ms; /* 翻页 */
+  --wt-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --wt-ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* 进场 */
+  --wt-ease-in: cubic-bezier(0.4, 0, 1, 1); /* 退场 */
+  --wt-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* 只用于 transform */
+  --wt-spring-soft: cubic-bezier(0.25, 1.25, 0.5, 1); /* 跟随指针的连续变化 */
+
+  /* 层级：新弹层往这几档里放，不另起数字 */
+  --wt-z-dock: 20;
+  --wt-z-bar: 50;
+  --wt-z-window: 60;
+  --wt-z-dialog: 70;
+  --wt-z-menu: 90;
+  --wt-z-toast: 95;
+  --wt-z-gate: 220; /* 登录、必须先处理的确认 */
+
+  /* 阴影：软、大、偏深，顶边再加一道半像素高光，玻璃才有厚度 */
+  --wt-shadow-icon: 0 6px 18px rgba(0, 0, 0, 0.16);
+  --wt-shadow-icon-lift: 0 16px 30px rgba(0, 0, 0, 0.26), 0 4px 10px rgba(0, 0, 0, 0.12);
+  --wt-glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+  --wt-dock-shadow: 0 14px 34px rgba(0, 0, 0, 0.28), inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+  --wt-menu-shadow: 0 10px 32px rgba(0, 0, 0, 0.32), 0 2px 8px rgba(0, 0, 0, 0.18),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+  --wt-dialog-shadow: 0 24px 64px rgba(0, 0, 0, 0.38), inset 0 0.5px 0 rgba(255, 255, 255, 0.2);
+
+  /* 壁纸上直接放的文字：永远白色 + 投影，不跟随主题 */
+  --wt-on-wall: #fff;
+  --wt-on-wall-muted: rgba(255, 255, 255, 0.84);
+  --wt-wall-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 2px 20px rgba(0, 0, 0, 0.32);
+
+  /* 内置壁纸：纯 CSS，没有图片时也有体面的底 */
+  --wt-wall-aurora: radial-gradient(120% 90% at 18% 8%, #1c4d6b 0%, transparent 55%),
+    radial-gradient(100% 80% at 82% 22%, #2f8f6d 0%, transparent 52%),
+    linear-gradient(160deg, #0a1b2a 0%, #123b4d 46%, #0b2438 100%);
+  --wt-wall-ocean: radial-gradient(120% 80% at 30% 0%, #2f7f96 0%, transparent 55%),
+    linear-gradient(170deg, #061c28 0%, #0d3c4f 52%, #05161f 100%);
+  --wt-wall-sand: radial-gradient(110% 80% at 72% 6%, #f7dcb4 0%, transparent 52%),
+    radial-gradient(100% 90% at 12% 28%, #d8a07a 0%, transparent 55%),
+    linear-gradient(165deg, #7a4a35 0%, #b87a58 50%, #5c3426 100%);
+  --wt-wall-forest: radial-gradient(120% 80% at 24% 4%, #4d8a5f 0%, transparent 56%),
+    radial-gradient(100% 80% at 84% 28%, #2b5c46 0%, transparent 52%),
+    linear-gradient(170deg, #0a1c14 0%, #1c3d2c 50%, #08150f 100%);
+}
+
+/* ───────────────────────── 2. 语义令牌 · 文档面（浅色，也是页面默认） ───────────────────────── */
+:root,
+.wt-on-surface,
+.is-surface:is(.wt-window, .wt-dialog, .wt-menu, .wt-sheet) {
+  color-scheme: light;
+
+  --wt-text: #18191c;
+  --wt-text-muted: rgba(24, 25, 28, 0.66);
+  --wt-text-faint: rgba(24, 25, 28, 0.42); /* 占位符、不可用 */
+
+  --wt-bg: #eef1f6;
+  --wt-bg-gradient: radial-gradient(120% 80% at 50% 0%, #ffffff 0%, #e8edf6 45%, #dfe6f2 100%);
+  --wt-app-bg: #f5f6f8; /* 整页应用（后台、工具）的底 */
+  --wt-app-side: #eceef1;
+  --wt-scrim-bg: rgba(15, 23, 42, 0.28);
+  --wt-paper: #fcfcfd; /* 长文、表格、编辑区：近实色，不透壁纸 */
+  --wt-paper-alt: #f4f5f8;
+
+  --wt-sheet-bg: rgba(245, 246, 249, 0.84); /* 窗口、侧栏 */
+  --wt-sheet-border: rgba(15, 23, 42, 0.1);
+  --wt-titlebar-bg: rgba(255, 255, 255, 0.56);
+  --wt-sidebar-bg: rgba(255, 255, 255, 0.5);
+  --wt-popover-bg: rgba(255, 255, 255, 0.98);
+  --wt-surface: rgba(255, 255, 255, 0.72); /* 容器里的卡片 */
+  --wt-border: rgba(15, 23, 42, 0.09);
+
+  --wt-control-bg: rgba(15, 23, 42, 0.055);
+  --wt-control-hover: rgba(15, 23, 42, 0.1);
+  --wt-control-active: rgba(15, 23, 42, 0.12); /* 选中的胶囊、列表行 */
+  --wt-control-border: rgba(15, 23, 42, 0.11);
+  --wt-menu-hover: rgba(15, 23, 42, 0.06);
+  --wt-segment-bg: rgba(15, 23, 42, 0.06);
+  --wt-segment-active: #ffffff;
+  --wt-switch-bg: rgba(120, 120, 128, 0.24);
+  --wt-switch-on: #34c759;
+  --wt-track-bg: rgba(15, 23, 42, 0.12);
+
+  /* 主操作：单色。浅色面上近黑底白字 */
+  --wt-primary: #1d1f24;
+  --wt-primary-hover: #000000;
+  --wt-on-primary: #ffffff;
+
+  --wt-danger: #c92a2a;
+  --wt-danger-bg: rgba(220, 38, 38, 0.1);
+  --wt-warn: #8a5200;
+  --wt-warn-bg: rgba(255, 149, 0, 0.14);
+  --wt-success: #1a7a35;
+  --wt-success-bg: rgba(52, 199, 89, 0.16);
+  --wt-link: #0a66d6;
+
+  --wt-popover-shadow: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
+  --wt-window-shadow: 0 22px 64px rgba(15, 23, 42, 0.22), 0 4px 16px rgba(15, 23, 42, 0.08),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* ───────────────────────── 3. 语义令牌 · 文档面（深色） ───────────────────────── */
+:root.dark,
+.dark .wt-on-surface,
+.dark .is-surface:is(.wt-window, .wt-dialog, .wt-menu, .wt-sheet) {
+  color-scheme: dark;
+
+  --wt-text: #f2f3f5;
+  --wt-text-muted: rgba(242, 243, 245, 0.6);
+  --wt-text-faint: rgba(242, 243, 245, 0.4);
+
+  --wt-bg: #0b0c0f;
+  --wt-bg-gradient: radial-gradient(120% 80% at 50% 0%, #23262d 0%, #14161a 48%, #0a0b0e 100%);
+  --wt-app-bg: #131417;
+  --wt-app-side: #1a1b1e;
+  --wt-scrim-bg: rgba(0, 0, 0, 0.5);
+  --wt-paper: #1b1c1f;
+  --wt-paper-alt: #232429;
+
+  --wt-sheet-bg: rgba(24, 24, 28, 0.88);
+  --wt-sheet-border: rgba(255, 255, 255, 0.12);
+  --wt-titlebar-bg: rgba(34, 34, 39, 0.68);
+  --wt-sidebar-bg: rgba(255, 255, 255, 0.04);
+  --wt-popover-bg: rgba(34, 35, 40, 0.98);
+  --wt-surface: rgba(255, 255, 255, 0.06);
+  --wt-border: rgba(255, 255, 255, 0.1);
+
+  --wt-control-bg: rgba(255, 255, 255, 0.08);
+  --wt-control-hover: rgba(255, 255, 255, 0.14);
+  --wt-control-active: rgba(255, 255, 255, 0.17);
+  --wt-control-border: rgba(255, 255, 255, 0.14);
+  --wt-menu-hover: rgba(255, 255, 255, 0.09);
+  --wt-segment-bg: rgba(255, 255, 255, 0.09);
+  --wt-segment-active: rgba(255, 255, 255, 0.18);
+  --wt-switch-bg: rgba(120, 120, 128, 0.4);
+  --wt-switch-on: #30d158;
+  --wt-track-bg: rgba(255, 255, 255, 0.16);
+
+  --wt-primary: #e8e8ea;
+  --wt-primary-hover: #ffffff;
+  --wt-on-primary: #14161a;
+
+  --wt-danger: #ff6b63;
+  --wt-danger-bg: rgba(255, 69, 58, 0.16);
+  --wt-warn: #ffd080;
+  --wt-warn-bg: rgba(255, 149, 0, 0.16);
+  --wt-success: #5ee672;
+  --wt-success-bg: rgba(48, 209, 88, 0.16);
+  --wt-link: #7cc0ff;
+
+  --wt-popover-shadow: 0 16px 42px rgba(0, 0, 0, 0.52), 0 2px 10px rgba(0, 0, 0, 0.3),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
+  --wt-window-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* ───────────────────────── 4. 语义令牌 · 玻璃面（不分主题） ───────────────────────── */
+.wt-on-glass,
+.wt-window,
+.wt-dialog,
+.wt-widget,
+.wt-menu,
+.wt-menubar,
+.wt-island,
+.wt-dock,
+.wt-search,
+.wt-sheet,
+.wt-toast,
+.wt-tooltip {
+  color-scheme: dark;
+
+  --wt-text: #f7f7f9;
+  --wt-text-muted: rgba(255, 255, 255, 0.66);
+  --wt-text-faint: rgba(255, 255, 255, 0.42);
+
+  --wt-app-bg: var(--wt-glass-card-bg);
+  --wt-app-side: rgba(0, 0, 0, 0.16);
+  --wt-scrim-bg: rgba(8, 10, 14, 0.42);
+  --wt-paper: rgba(24, 24, 28, 0.62);
+  --wt-paper-alt: rgba(36, 36, 40, 0.62);
+
+  --wt-sheet-bg: var(--wt-glass-window-bg);
+  --wt-sheet-border: rgba(255, 255, 255, 0.12);
+  --wt-titlebar-bg: rgba(255, 255, 255, 0.025);
+  --wt-sidebar-bg: rgba(255, 255, 255, 0.13);
+  --wt-popover-bg: var(--wt-glass-menu-bg);
+  --wt-surface: rgba(255, 255, 255, 0.07);
+  --wt-border: rgba(255, 255, 255, 0.1);
+
+  --wt-control-bg: rgba(255, 255, 255, 0.08);
+  --wt-control-hover: rgba(255, 255, 255, 0.16);
+  --wt-control-active: rgba(255, 255, 255, 0.22);
+  --wt-control-border: rgba(255, 255, 255, 0.14);
+  --wt-menu-hover: rgba(255, 255, 255, 0.12);
+  --wt-segment-bg: rgba(255, 255, 255, 0.1);
+  --wt-segment-active: rgba(255, 255, 255, 0.24);
+  --wt-switch-bg: rgba(255, 255, 255, 0.2);
+  --wt-switch-on: #34c759;
+  --wt-track-bg: rgba(255, 255, 255, 0.22);
+
+  /* 主操作：深色玻璃上近白底黑字 */
+  --wt-primary: rgba(255, 255, 255, 0.9);
+  --wt-primary-hover: #ffffff;
+  --wt-on-primary: #14161a;
+
+  /* 玻璃背后可能是亮壁纸：状态底用深色调而不是淡色调，字才压得住 */
+  --wt-danger: #ffa79e;
+  --wt-danger-bg: rgba(122, 22, 16, 0.62);
+  --wt-warn: #ffd9a0;
+  --wt-warn-bg: rgba(104, 60, 0, 0.62);
+  --wt-success: #a9f0b8;
+  --wt-success-bg: rgba(8, 82, 34, 0.62);
+  --wt-link: #7cc0ff;
+
+  --wt-popover-shadow: var(--wt-menu-shadow);
+  --wt-window-shadow: var(--wt-glass-shadow);
+}
+
+/* ───────────────────────── 5. 自动降级 ───────────────────────── */
+
+/* 弱机（glass.js 的 detectLowSpec 会加这个类）：模糊减半，用不透明度补回可读性 */
+:root.wt-low-spec {
+  --wt-blur-sm: 4px;
+  --wt-blur-md: 8px;
+  --wt-blur-lg: 12px;
+  --wt-blur-xl: 16px;
+  --wt-glass-desktop-bg: rgba(26, 26, 30, 0.52);
+  --wt-glass-window-bg: rgba(26, 26, 30, 0.82);
+  --wt-glass-card-bg: rgba(26, 26, 30, 0.76);
+  --wt-glass-dialog-bg: rgba(26, 26, 30, 0.86);
+}
+
+/* 系统开了「降低透明度」：完全不模糊，改成近实色。:root:root 用来压过上面的定义 */
+@media (prefers-reduced-transparency: reduce) {
+  :root:root {
+    --wt-blur-sm: 0px;
+    --wt-blur-md: 0px;
+    --wt-blur-lg: 0px;
+    --wt-blur-xl: 0px;
+    --wt-glass-desktop-bg: rgba(24, 24, 28, 0.85);
+    --wt-glass-window-bg: rgba(24, 24, 28, 0.94);
+    --wt-glass-card-bg: rgba(24, 24, 28, 0.9);
+    --wt-glass-dialog-bg: rgba(24, 24, 28, 0.95);
+    --wt-menubar-bg: rgba(24, 24, 28, 0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:root {
+    --wt-dur-fast: 0ms;
+    --wt-dur-base: 0ms;
+    --wt-dur-slow: 0ms;
+    --wt-dur-page: 0ms;
+    --wt-spring: var(--wt-ease-out);
+    --wt-spring-soft: var(--wt-ease-out);
+  }
+}

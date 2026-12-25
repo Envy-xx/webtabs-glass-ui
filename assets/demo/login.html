@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>样板 · 登录页</title>
+    <link rel="stylesheet" href="../webtabs/index.css" />
+    <style>
+      /* 只有这一页自己的排版 */
+      .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+      .brand > span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(160deg, #3ed6a0, #0d966b); color: #fff; }
+      .tabs { display: grid; grid-template-columns: 1fr 1fr; }
+      form { display: grid; gap: 14px; margin-top: 18px; }
+      .between { display: flex; align-items: center; justify-content: space-between; }
+    </style>
+  </head>
+  <body>
+    <!-- 图标：lucide（ISC 许可）。项目里直接用 lucide-vue-next / lucide-react / lucide-static -->
+    <svg hidden><symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol></svg>
+    <div class="wt-wallpaper" style="background-image: url('../webtabs/wallpaper-hills.svg')"></div>
+    <main class="wt-gate">
+      <section class="wt-dialog wt-in-window" aria-labelledby="title">
+        <div class="brand">
+          <span><svg class="wt-icon" style="width: 21px; height: 21px"><use href="#i-package" /></svg></span>
+          <h1 class="wt-dialog__title" id="title" style="font-size: var(--wt-fz-20)">登录 产线管理</h1>
+        </div>
+        <div class="wt-segment tabs" role="tablist"><button role="tab" aria-selected="true">登录</button><button role="tab" aria-selected="false">注册</button></div>
+        <form id="form" novalidate>
+          <label class="wt-field"><span class="wt-field__label">邮箱</span><input class="wt-input is-lg" type="email" name="email" autocomplete="username" placeholder="you@example.com" autofocus /><span class="wt-field__error" role="alert" hidden></span></label>
+          <label class="wt-field"><span class="wt-field__label between">密码<a class="wt-link" href="#">忘记密码？</a></span><input class="wt-input is-lg" type="password" name="password" autocomplete="current-password" /><span class="wt-field__error" role="alert" hidden></span></label>
+          <button class="wt-btn is-primary is-lg is-block" id="submit">登录</button>
+          <div class="wt-divider">或</div>
+          <button type="button" class="wt-btn is-lg is-block">用企业账号登录</button>
+        </form>
+      </section>
+    </main>
+    <script src="../webtabs/glass.classic.js"></script>
+    <script>
+      const { detectLowSpec, trackKeyboard, toast } = WebTabs
+      detectLowSpec()
+      trackKeyboard()
+      const form = document.querySelector('#form'), submit = document.querySelector('#submit')
+      const check = (input, text) => {
+        const tip = input.closest('.wt-field').querySelector('.wt-field__error')
+        tip.hidden = !text
+        tip.textContent = text
+        input.setAttribute('aria-invalid', String(Boolean(text)))
+        return !text
+      }
+      form.addEventListener('submit', (event) => {
+        event.preventDefault()
+        const { email, password } = form.elements
+        const ok = [check(email, /.+@.+\..+/.test(email.value) ? '' : '邮箱格式不对'), check(password, password.value ? '' : '请输入密码')].every(Boolean)
+        if (!ok) return form.querySelector('[aria-invalid=true]').focus()
+        submit.disabled = true
+        submit.innerHTML = '<span class="wt-spinner"></span>登录中'
+        setTimeout(() => { submit.disabled = false; submit.textContent = '登录'; toast('登录成功') }, 1200)
+      })
+      form.addEventListener('input', (event) => check(event.target, ''))
+      if (location.hash === '#error') form.requestSubmit()
+    </script>
+  </body>
+</html>

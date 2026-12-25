@@ -1,0 +1,4 @@
+/* 一次引入整套样式。项目里用了 Tailwind 时，把这一行放在 @import 'tailwindcss' 之后 */
+@import './tokens.css';
+@import './base.css';
+@import './components.css';
